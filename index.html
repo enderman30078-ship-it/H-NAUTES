@@ -118,6 +118,8 @@ h3{font-family:var(--f-rotulo);font-weight:500;font-size:13px;letter-spacing:.16
 .grau-tabs button{border:1px solid var(--tinta);background:var(--fundo);padding:2px 9px;font-size:14px}
 .grau-tabs button[aria-pressed="true"]{background:var(--acento);color:var(--sobre-acento);border-color:var(--acento)}
 .virtudes .virt-titulo{margin:26px 0 8px}
+.grupo-corpo{padding-left:12px;border-left:2px solid var(--linha)}
+.grupo-corpo .secao{margin-top:10px}
 .portico-moldura{background:#f3e4c6;border:1px solid #7a5a3a;outline:3px double #7a5a3a;outline-offset:-8px;padding:22px 18px 16px;margin:18px 0 22px;overflow-x:auto}
 .portico{--h:238px;display:flex;align-items:flex-end;justify-content:center;gap:2px;width:max-content;margin:0 auto}
 @media (max-width:700px){.portico{--h:200px}}
@@ -511,6 +513,7 @@ const KINDS={
   constelacao:{nome:'Constelação',plural:'Constelações',vis:'priv'}
 };
 const SECOES_SPAIRA=['virtude','palavra','epiteto','telos','ato','arithmos','planta','daimon','heroi','insight','relacao'];
+const GRUPOS_SPAIRA=[['alpha',['planta']],['epsilon',['palavra','oracao']],['eta',['telos']],['iota',['epiteto','daimon','ato']],['omicron',['heroi']],['ypsilon',['relacao']],['omega',['arithmos','insight']]];
 const SECOES_LETRA=['imagem','palavra','planta','ato','desejo','mito','hino','epiteto','insight','arithmos'];
 
 
@@ -952,13 +955,18 @@ function vSpaira(id){
       ${contrib.length?`<div class="lista">${contrib.map(card).join('')}</div>`:`<p class="vazio">Nenhuma outra virtude registrada neste grau.</p>`}</section>`;
   }
   const selD=deusDaSp(id);
-  const outras=SECOES_SPAIRA.filter(k=>k!=='virtude').map(k=>{
-    if(k==='epiteto')return secao(k,alvo,ordenar(paraAlvo(k,alvo)),'',selD,'Todos os epítetos desta spaira');
-    if(k==='planta')return id!=='theoi'?blocoPlantas(id):'';
-    if(k==='ato'){const l=ordenar(todos().filter(r=>r.item.kind==='ato'&&(r.item.alvo===alvo||(selD&&temDeus(r.item.deus,selD)))));return secao(k,alvo,l,'',selD,selD?`Atos devocionais · ${selD}`:'');}
-    return secao(k,alvo,ordenar(paraAlvo(k,alvo)));}).join('');
+  const sec={};
+  SECOES_SPAIRA.filter(k=>k!=='virtude').forEach(k=>{
+    if(k==='epiteto'){sec[k]=secao(k,alvo,ordenar(paraAlvo(k,alvo)),'',selD,'Todos os epítetos desta spaira');return;}
+    if(k==='planta'){sec[k]=id!=='theoi'?blocoPlantas(id):'';return;}
+    if(k==='ato'){const l=ordenar(todos().filter(r=>r.item.kind==='ato'&&(r.item.alvo===alvo||(selD&&temDeus(r.item.deus,selD)))));sec[k]=secao(k,alvo,l,'',selD,selD?`Atos devocionais · ${selD}`:'');return;}
+    sec[k]=secao(k,alvo,ordenar(paraAlvo(k,alvo)));});
   const oracoes=ordenar(paraAlvo('oracao',alvo));
-  const orHtml=caixa('oracao',`Orações ligadas a esta spaira`,`<button class="btn mini" data-act="nova-oracao" data-alvo="${alvo}">Registrar oração</button>`,oracoes.length?`<div class="lista">${oracoes.slice(0,12).map(card).join('')}</div>`:'<p class="vazio">Nenhuma oração registrada aqui ainda.</p>',oracoes.length);
+  sec.oracao=caixa('oracao',`Orações ligadas a esta spaira`,`<button class="btn mini" data-act="nova-oracao" data-alvo="${alvo}">Registrar oração</button>`,oracoes.length?`<div class="lista">${oracoes.slice(0,12).map(card).join('')}</div>`:'<p class="vazio">Nenhuma oração registrada aqui ainda.</p>',oracoes.length);
+  /* tudo em tudo, mas em cada um segundo o seu modo (ET 103): as secções agrupadas pelas sete vogais */
+  const outras=GRUPOS_SPAIRA.map(([g,ks])=>{const corpo=ks.map(k=>sec[k]||'').join('');if(!corpo)return '';
+    const G=SPAIRAS[g];return caixa('grp-'+g,`<span class="gr">${esc(G.rotulo)} ${esc(G.nome_proprio||'')}</span>`,'',`<div class="grupo-corpo">${corpo}</div>`);}).join('');
+  const orHtml='';
   const caminhos=CAMINHOS.map((c,i)=>({c,i})).filter(o=>o.c.de===id||o.c.para===id).map(o=>`<a class="chip" href="#caminho-${o.i}"><span class="gr">${esc(o.c.letra)}</span> → ${esc(SPAIRAS[o.c.de===id?o.c.para:o.c.de].rotulo)}</a>`).join('');
   return `${cab}${base}${editorCores('sp',id)}${id!=='theoi'?blocoDeus(id):''}${constHtml}${virt}${outras}${orHtml}${caixa('caminhos','Caminhos desta spaira','',`<div class="chips">${caminhos}</div>`)}`;
 }
