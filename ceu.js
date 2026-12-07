@@ -39,6 +39,28 @@ const ceuSigno=l=>CEU_SIGNOS[Math.floor(((l%360)+360)%360/30)];
 function ceuSpaira(nome){const e=Object.entries(SPAIRAS).find(([id,s])=>s.tipo==='vogal'&&s.planeta===nome);return e?{id:e[0],s:e[1]}:null;}
 
 let CEU_CACHE={chave:'',dados:null};
+/* ---------- casas ---------- */
+const CEU_CASAS_KEY='okhema-casas';
+const CEU_SISTEMAS={inteiros:'Signos inteiros (helenístico)',iguais:'Casas iguais',porfirio:'Porfírio (quadrantes trissectados)'};
+/* nomes dos lugares (τόποι) na tradição helenística e o planeta que se alegra em cada um */
+const CEU_TOPOI=[
+  ['Ὡροσκόπος','Horóscopo','Mercúrio'],['Ἅιδου πύλη','Porta do Hades',''],['Θεά','Deusa','Lua'],
+  ['Ὑπόγειον','Subterrâneo',''],['Ἀγαθὴ Τύχη','Boa Fortuna','Vênus'],['Κακὴ Τύχη','Má Fortuna','Marte'],
+  ['Δύσις','Poente',''],['Ἀργὸς τόπος','Lugar Ocioso',''],['Θεός','Deus','Sol'],
+  ['Μεσουράνημα','Meio do Céu',''],['Ἀγαθὸς Δαίμων','Bom Daimon','Júpiter'],['Κακὸς Δαίμων','Mau Daimon','Saturno']];
+const ROMANO=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+function ceuSistema(){try{const v=localStorage.getItem(CEU_CASAS_KEY);return CEU_SISTEMAS[v]?v:'inteiros';}catch(e){return 'inteiros';}}
+const n360=x=>((x%360)+360)%360;
+function ceuCuspides(ang,sis){
+  const {asc,mc}=ang,c=new Array(12);
+  if(sis==='iguais'){for(let i=0;i<12;i++)c[i]=n360(asc+30*i);return c;}
+  if(sis==='porfirio'){
+    const ic=n360(mc+180),dsc=n360(asc+180);
+    const q=(a,b,i0)=>{const d=n360(b-a);c[i0]=a;c[i0+1]=n360(a+d/3);c[i0+2]=n360(a+2*d/3);};
+    q(asc,ic,0);q(ic,dsc,3);q(dsc,mc,6);q(mc,asc,9);return c;}
+  const s0=Math.floor(n360(asc)/30)*30;for(let i=0;i<12;i++)c[i]=n360(s0+30*i);return c;
+}
+function ceuCasaDe(lon,cus){for(let i=0;i<12;i++){const a=cus[i],b=cus[(i+1)%12];if(n360(lon-a)<n360(b-a)||n360(b-a)===0&&i===0)return i;}return 0;}
 function ceuPosicoes(date){
   if(!window.Astronomy)return null;
   const chave=String(Math.floor(+date/60000));
@@ -92,6 +114,12 @@ function ceuRoda(d,ang){
     g+=`<text x="${f(tx)}" y="${f(ty+6)}" text-anchor="middle" font-size="17" fill="var(--acento)" class="ceu-g"><title>${CEU_SIGNOS[i][0]} · ${CEU_SIGNOS[i][1]}</title>${CEU_SIGNOS[i][2]}${TXT}</text>`;
     for(let k=5;k<30;k+=5){const [a1,b1]=P(i*30+k,R1),[a2,b2]=P(i*30+k,R1+(k%10?4:7));g+=`<line x1="${f(a1)}" y1="${f(b1)}" x2="${f(a2)}" y2="${f(b2)}" stroke="var(--linha)" stroke-width=".8"/>`;}
   }
+  if(ang&&ang.cus){
+    ang.cus.forEach((l,i)=>{const [x1,y1]=P(l,62),[x2,y2]=P(l,R1);
+      g+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="var(--linha)" stroke-width="${i%3?.7:1.1}"/>`;
+      const meio=l+n360(ang.cus[(i+1)%12]-l)/2,[tx,ty]=P(meio,67);
+      g+=`<text x="${f(tx)}" y="${f(ty+3)}" text-anchor="middle" font-size="8.5" fill="var(--suave)" font-family="EB Garamond,Georgia,serif" class="ceu-casa-n"><title>Casa ${ROMANO[i]} · ${CEU_TOPOI[i][1]}</title>${ROMANO[i]}</text>`;});
+  }
   if(ang){
     const eixo=(l,rot)=>{const [x1,y1]=P(l,R1),[x2,y2]=P(l+180,R1),[tx,ty]=P(l,R0+11);
       return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="var(--ouro)" stroke-width="1.2" stroke-dasharray="4 3"/><text x="${f(tx)}" y="${f(ty+4)}" text-anchor="middle" font-size="10" fill="var(--ouro)" font-family="EB Garamond,Georgia,serif">${rot}</text>`;};
@@ -117,13 +145,24 @@ function ceuRoda(d,ang){
   return `<svg class="ceu-roda" viewBox="-16 -16 392 392" role="img" aria-label="Roda do zodíaco com os sete planetas">${g}</svg>`;
 }
 
+function ceuCasasHtml(d,ang){
+  const sis=ceuSistema();
+  const linhas=ang.cus.map((l,i)=>{const sg=ceuSigno(l),t=CEU_TOPOI[i];
+    const pls=d.pl.filter(p=>ceuCasaDe(p.lon,ang.cus)===i).map(p=>{const sp=ceuSpaira(p.nome);
+      return `<a href="${sp?'#spaira-'+sp.id:'#ceu'}" class="ceu-casa-pl${p.nome===t[2]?' alegria':''}" title="${esc(p.nome)}${p.nome===t[2]?' · em alegria':''}"><span class="vogal">${esc(ceuVogal(p))}</span></a>`;}).join('');
+    return `<tr><td class="num">${ROMANO[i]}</td><td><span class="gr">${esc(t[0])}</span> <span class="suave">${esc(t[1])}</span></td><td><span class="ceu-g">${sg[2]}${TXT}</span> ${ceuGrau(l)}</td><td class="suave">${t[2]?esc(t[2]):''}</td><td>${pls}</td></tr>`;}).join('');
+  return `<section class="secao ceu-casas"><h3>As doze casas</h3>
+    <div class="barra"><label for="ceu-sis" class="nota-campo">Sistema</label><select id="ceu-sis">${Object.entries(CEU_SISTEMAS).map(([k,v])=>`<option value="${k}"${k===sis?' selected':''}>${esc(v)}</option>`).join('')}</select></div>
+    <p class="nota-campo">As casas dividem o céu a partir do horizonte deste lugar: o ascendente abre a primeira. Os nomes gregos são os dos lugares (τόποι) da astrologia helenística; a coluna "Alegria" diz o planeta que se alegra em cada casa, e o planeta que está na própria alegria aparece destacado.</p>
+    <div class="rolagem"><table class="ceu-tab"><tr><th>Casa</th><th>Lugar</th><th>Início</th><th>Alegria</th><th>Agora</th></tr>${linhas}</table></div></section>`;
+}
 /* ---------- a página ---------- */
-function ceuLegenda(d){
+function ceuLegenda(d,ang){
   const id=S.ceuSel,s=id&&SPAIRAS[id];
   if(!s)return '<p class="nota-campo ceu-dica">Toque numa das sete spairas do Okhema, no centro, ou num planeta da roda: os dois se acendem juntos.</p>';
   const p=d.pl.find(x=>x.nome===s.planeta);if(!p)return '';
   const sg=ceuSigno(p.lon);
-  return `<div class="ceu-escolha"><span class="vogal">${esc(s.rotulo)}</span><div><b>${esc(s.nome_proprio||'')}</b> · ${esc(s.planeta)} <span class="gr suave">${esc(p.gr)}</span><br>agora em ${esc(sg[0])} <span class="gr suave">${esc(sg[1])}</span> ${ceuGrau(p.lon)}${p.retro?' · retrógrado':''}<br><a href="#spaira-${id}">Abrir a spaira</a> · <button class="btn texto" data-act="ceu-sel" data-sp="">Apagar</button></div></div>`;
+  return `<div class="ceu-escolha"><span class="vogal">${esc(s.rotulo)}</span><div><b>${esc(s.nome_proprio||'')}</b> · ${esc(s.planeta)} <span class="gr suave">${esc(p.gr)}</span><br>agora em ${esc(sg[0])} <span class="gr suave">${esc(sg[1])}</span> ${ceuGrau(p.lon)}${p.retro?' · retrógrado':''}${ang&&ang.cus?(()=>{const i=ceuCasaDe(p.lon,ang.cus),t=CEU_TOPOI[i];return `<br>na casa ${ROMANO[i]} · <span class="gr">${esc(t[0])}</span>, ${esc(t[1])}${t[2]===s.planeta?' · <b>em alegria</b>':''}`;})():''}<br><a href="#spaira-${id}">Abrir a spaira</a> · <button class="btn texto" data-act="ceu-sel" data-sp="">Apagar</button></div></div>`;
 }
 const fmtHora=dt=>dt.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const fmtDia=dt=>dt?dt.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'})+' · '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
@@ -131,14 +170,17 @@ function ceuConteudo(){
   if(!window.Astronomy)return '<p class="vazio">Não foi possível carregar o cálculo do céu neste aparelho.</p>';
   const date=S.ceuData?new Date(S.ceuData):new Date(),d=ceuPosicoes(date),loc=ceuLocal();
   const ang=loc?ceuAscMc(date,loc.lat,loc.lon):null;
+  if(ang)ang.cus=ceuCuspides(ang,ceuSistema());
+  const casaDe=p=>ang?ceuCasaDe(p.lon,ang.cus):-1;
   const linhas=d.pl.map(p=>{const sg=ceuSigno(p.lon),sp=ceuSpaira(p.nome);
-    return `<tr${sp&&sp.id===S.ceuSel?' class="on"':''}><td><a href="${sp?'#spaira-'+sp.id:'#ceu'}"><span class="vogal">${esc(ceuVogal(p))}</span> ${esc(p.nome)} <span class="gr suave">${esc(p.gr)}</span></a></td><td><span class="ceu-g">${sg[2]}${TXT}</span> ${esc(sg[0])} <span class="gr suave">${esc(sg[1])}</span></td><td class="num">${ceuGrau(p.lon)}${p.retro?' <b class="retro" title="retrógrado">℞</b>':''}</td></tr>`;}).join('');
-  const angL=ang?['asc','mc'].map(k=>{const sg=ceuSigno(ang[k]);return `<tr><td>${k==='asc'?'Ascendente':'Meio do Céu'}</td><td><span class="ceu-g">${sg[2]}${TXT}</span> ${esc(sg[0])} <span class="gr suave">${esc(sg[1])}</span></td><td class="num">${ceuGrau(ang[k])}</td></tr>`;}).join(''):'';
+    return `<tr${sp&&sp.id===S.ceuSel?' class="on"':''}><td><a href="${sp?'#spaira-'+sp.id:'#ceu'}"><span class="vogal">${esc(ceuVogal(p))}</span> ${esc(p.nome)} <span class="gr suave">${esc(p.gr)}</span></a></td><td><span class="ceu-g">${sg[2]}${TXT}</span> ${esc(sg[0])} <span class="gr suave">${esc(sg[1])}</span></td><td class="num">${ceuGrau(p.lon)}${p.retro?' <b class="retro" title="retrógrado">℞</b>':''}</td>${ang?`<td class="num" title="${esc(CEU_TOPOI[casaDe(p)][1])}">${ROMANO[casaDe(p)]}</td>`:''}</tr>`;}).join('');
+  const angL=ang?['asc','mc'].map(k=>{const sg=ceuSigno(ang[k]);return `<tr><td>${k==='asc'?'Ascendente':'Meio do Céu'}</td><td><span class="ceu-g">${sg[2]}${TXT}</span> ${esc(sg[0])} <span class="gr suave">${esc(sg[1])}</span></td><td class="num">${ceuGrau(ang[k])}</td><td></td></tr>`;}).join(''):'';
+  const casasHtml=ang?ceuCasasHtml(d,ang):'';
   return `<p class="ceu-quando">${S.ceuData?'Céu de':'Agora,'} ${esc(fmtHora(date))}${S.ceuData?'':' · atualiza a cada minuto'}</p>
-    <div class="ceu-grade"><div class="ceu-col">${ceuRoda(d,ang)}${ceuLegenda(d)}</div>
-      <div class="ceu-lado"><div class="rolagem"><table class="ceu-tab"><tr><th>Planeta</th><th>Signo</th><th>Grau</th></tr>${linhas}${angL}</table></div>
+    <div class="ceu-grade"><div class="ceu-col">${ceuRoda(d,ang)}${ceuLegenda(d,ang)}</div>
+      <div class="ceu-lado"><div class="rolagem"><table class="ceu-tab"><tr><th>Planeta</th><th>Signo</th><th>Grau</th>${ang?'<th>Casa</th>':''}</tr>${linhas}${angL}</table></div>
         <div class="ceu-lua"><b>${esc(ceuNomeFase(d.fase))}</b> · ${Math.round(d.ilum*100)}% iluminada<br>Próxima lua nova: ${esc(fmtDia(d.nova))}<br>Próxima lua cheia: ${esc(fmtDia(d.cheia))}</div>
-      </div></div>`;
+      </div></div>${casasHtml}`;
 }
 function vCeu(){
   const loc=ceuLocal();
