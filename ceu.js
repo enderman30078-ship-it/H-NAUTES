@@ -149,12 +149,12 @@ function ceuCasasHtml(d,ang){
   const sis=ceuSistema();
   const linhas=ang.cus.map((l,i)=>{const sg=ceuSigno(l),t=CEU_TOPOI[i];
     const pls=d.pl.filter(p=>ceuCasaDe(p.lon,ang.cus)===i).map(p=>{const sp=ceuSpaira(p.nome);
-      return `<a href="${sp?'#spaira-'+sp.id:'#ceu'}" class="ceu-casa-pl${p.nome===t[2]?' alegria':''}" title="${esc(p.nome)}${p.nome===t[2]?' · em alegria':''}"><span class="vogal">${esc(ceuVogal(p))}</span></a>`;}).join('');
+      return `<a href="${sp?'#spaira-'+sp.id:'#ceu'}" class="ceu-casa-pl${p.nome===t[2]?' alegria':''}" title="${esc(p.nome)}${p.nome===t[2]?' · Χαίρειν':''}"><span class="vogal">${esc(ceuVogal(p))}</span></a>`;}).join('');
     return `<tr><td class="num">${ROMANO[i]}</td><td><span class="gr">${esc(t[0])}</span> <span class="suave">${esc(t[1])}</span></td><td><span class="ceu-g">${sg[2]}${TXT}</span> ${ceuGrau(l)}</td><td class="suave">${t[2]?esc(t[2]):''}</td><td>${pls}</td></tr>`;}).join('');
   return `<section class="secao ceu-casas"><h3>As doze casas</h3>
     <div class="barra"><label for="ceu-sis" class="nota-campo">Sistema</label><select id="ceu-sis">${Object.entries(CEU_SISTEMAS).map(([k,v])=>`<option value="${k}"${k===sis?' selected':''}>${esc(v)}</option>`).join('')}</select></div>
-    <p class="nota-campo">As casas dividem o céu a partir do horizonte deste lugar: o ascendente abre a primeira. Os nomes gregos são os dos lugares (τόποι) da astrologia helenística; a coluna "Alegria" diz o planeta que se alegra em cada casa, e o planeta que está na própria alegria aparece destacado.</p>
-    <div class="rolagem"><table class="ceu-tab"><tr><th>Casa</th><th>Lugar</th><th>Início</th><th>Alegria</th><th>Agora</th></tr>${linhas}</table></div></section>`;
+    <p class="nota-campo">As casas dividem o céu a partir do horizonte deste lugar: o ascendente abre a primeira. Os nomes gregos são os dos lugares (τόποι) da astrologia helenística; a coluna Χαίρειν diz o planeta que se alegra em cada casa, e o planeta que está no lugar da sua alegria aparece destacado.</p>
+    <div class="rolagem"><table class="ceu-tab"><tr><th>Casa</th><th>Lugar</th><th>Início</th><th>Χαίρειν</th><th>Agora</th></tr>${linhas}</table></div></section>`;
 }
 /* ---------- a página ---------- */
 function ceuLegenda(d,ang){
@@ -162,7 +162,7 @@ function ceuLegenda(d,ang){
   if(!s)return '<p class="nota-campo ceu-dica">Toque numa das sete spairas do Okhema, no centro, ou num planeta da roda: os dois se acendem juntos.</p>';
   const p=d.pl.find(x=>x.nome===s.planeta);if(!p)return '';
   const sg=ceuSigno(p.lon);
-  return `<div class="ceu-escolha"><span class="vogal">${esc(s.rotulo)}</span><div><b>${esc(s.nome_proprio||'')}</b> · ${esc(s.planeta)} <span class="gr suave">${esc(p.gr)}</span><br>agora em ${esc(sg[0])} <span class="gr suave">${esc(sg[1])}</span> ${ceuGrau(p.lon)}${p.retro?' · retrógrado':''}${ang&&ang.cus?(()=>{const i=ceuCasaDe(p.lon,ang.cus),t=CEU_TOPOI[i];return `<br>na casa ${ROMANO[i]} · <span class="gr">${esc(t[0])}</span>, ${esc(t[1])}${t[2]===s.planeta?' · <b>em alegria</b>':''}`;})():''}<br><a href="#spaira-${id}">Abrir a spaira</a> · <button class="btn texto" data-act="ceu-sel" data-sp="">Apagar</button></div></div>`;
+  return `<div class="ceu-escolha"><span class="vogal">${esc(s.rotulo)}</span><div><b>${esc(s.nome_proprio||'')}</b> · ${esc(s.planeta)} <span class="gr suave">${esc(p.gr)}</span><br>agora em ${esc(sg[0])} <span class="gr suave">${esc(sg[1])}</span> ${ceuGrau(p.lon)}${p.retro?' · retrógrado':''}${ang&&ang.cus?(()=>{const i=ceuCasaDe(p.lon,ang.cus),t=CEU_TOPOI[i];return `<br>na casa ${ROMANO[i]} · <span class="gr">${esc(t[0])}</span>, ${esc(t[1])}${t[2]===s.planeta?' · <b>Χαίρειν</b>':''}`;})():''}<br><a href="#spaira-${id}">Abrir a spaira</a> · <button class="btn texto" data-act="ceu-sel" data-sp="">Apagar</button></div></div>`;
 }
 const fmtHora=dt=>dt.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const fmtDia=dt=>dt?dt.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'})+' · '+dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
