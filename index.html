@@ -1065,9 +1065,10 @@ const SPAIRAS = {
             virtudes:"Amor divino, beleza interior, harmonia",
             caracteres:{celeste:"ἔρως pelo Belo em si, o amor anagógico que ascende", telurico:"o amor pelo concreto, o cuidado, o vínculo encarnado", ctonico:"o desejo das profundezas, a atração pelo mistério e pelo oculto"},
             graus:{natural:{v:"εὐορεξία — o apetite bem-nascido, o desejo saudável (uso médico antigo)°",p:"apatia do desejo — a anorexia do apetite vital°",e:"voracidade — o apetite que devora sem medida°"}, etica:{v:"αἰδώς — o pudor, a vergonha nobre do cavalo branco (Fedro 253d)",p:"ἀναίδεια — o despudor, a perda da vergonha°",e:"vergonha paralisante — o pudor que impede o vínculo°"}, politica:{v:"σωφροσύνη — a temperança, a medida do desejo sob a razão (Rep. IV 430e; Ét. Nic. III 10–12)",p:"ἀκολασία — a intemperança, o desejo sem freio (Ét. Nic. III 12)",e:"ἀναισθησία — a insensibilidade ao prazer devido (Ét. Nic. III 11)"}, catartica:{v:"desapego do erótico e dos prazeres gustativos, táteis, visuais, sonoros e embriagantes — soltar a ἐπιθυμία dos cinco sentidos (Fédon 64d: os prazeres do amor; 83d: cada prazer é um prego que crava a alma no corpo). O estado que resulta: λύσις, o desatar",p:"προσπάθεια — o apego sensorial, a alma pregada ao corpo pelo prazer (Fédon 83d)",e:"anestesia — o coração desligado; a κάθαρσις que matou o eros em vez de soltá-lo°"}, teoretica:{v:"ἐρωτική — a ciência das coisas do amor, a única que Sócrates diz saber: reconhecer quem ama e quem é amado e conduzir o eros ao belo (Banquete 177d; Lísis 204b–c; Fedro 257a)",p:"ἀνέραστος — a alma sem eros, que não reconhece o belo nem é por ele movida°",e:"o eros sem ciência — o desejo que domina a razão e se arrasta ao prazer, a ὕβρις (Fedro 238b–c)"}}},
-  bathron: {rotulo:"Ἱ.Στήριον", tipo:"centro", pos:[340,617],
-            faculdade:"Ἱεροστήριον — de ἱερόν + -στήριον (o sufixo dos lugares-para: θυσιαστήριον, μυστήριον, δικαστήριον): o lugar do trabalho sagrado, o espaço básico de invocações e banimentos, orações, libações, tributos e outras ofertas. Se tem um Barco, tem uma Doca: o Ὄχημα ancora aqui. Ressoa στερεός: o sólido, o tridimensional, onde o diagrama vira espaço habitável.",
-            descricao:"O silêncio do ponto final — a forma consumada. De onde a ἐπιστροφή parte. Parente do βόθρος, a fossa ctônica do culto: o fundo onde o divino se assenta. No Ἀργώ 1.5, é a doca do veículo: o plano (Βάθρον) sobre o qual o rito se ergue em três dimensões."}
+  bathron: {rotulo:"Τέμενος", tipo:"centro", pos:[340,617],
+            faculdade:"Τέμενος — de τέμνω, “cortar”: o recinto talhado e separado para o deus. O lugar do trabalho sagrado, o espaço básico de invocações e banimentos, orações, libações, tributos e outras ofertas. Se tem um Barco, tem uma Doca: o Ὄχημα ancora aqui.",
+            descricao:"O silêncio do ponto final — a forma consumada. De onde a ἐπιστροφή parte. Parente do βόθρος, a fossa ctônica do culto: o fundo onde o divino se assenta. No Ἀργώ 1.5, é a doca do veículo: o plano (Βάθρον) sobre o qual o rito se ergue em três dimensões.",
+            palavras:[{termo:"Ἱεροστήριον",nota:"De ἱερόν + -στήριον (o sufixo dos lugares-para: θυσιαστήριον, μυστήριον, δικαστήριον): o lugar do trabalho sagrado, o espaço básico de invocações e banimentos, orações, libações, tributos e outras ofertas. Se tem um Barco, tem uma Doca: o Ὄχημα ancora aqui. Ressoa στερεός: o sólido, o tridimensional, onde o diagrama vira espaço habitável."}]}
 };
 const CAMINHOS = [
   {de:"theoi",   para:"omega",   letra:"Α", disco:[304,200], descricao:""},
@@ -1574,10 +1575,11 @@ function caixa(ch,tituloHtml,acoes,corpo,qtd){
   const f=S.fechadas.has(ch);
   return `<section class="secao${f?' fechada':''}"><div class="secao-cab"><h3><button type="button" class="abre" data-act="sec-alternar" data-sec="${esc(ch)}" aria-expanded="${!f}">${tituloHtml}${f&&qtd?` <span class="qtd">${qtd}</span>`:''}</button></h3>${acoes||''}</div>${f?'':corpo}</section>`;
 }
-function secao(kind,alvo,lista,extra,deus,titulo){
-  const K=KINDS[kind];
-  const itens=lista.length?`<div class="lista">${lista.map(card).join('')}</div>`:`<p class="vazio">Nada escrito ainda.</p>`;
-  return caixa(kind,esc(titulo||K.plural),`<button class="btn mini" data-act="novo" data-kind="${kind}" data-alvo="${esc(alvo)}"${extra?` data-extra="${esc(extra)}"`:''}${deus?` data-deus="${esc(deus)}"`:''}>Adicionar</button>`,itens,lista.length);
+function secao(kind,alvo,lista,extra,deus,titulo,fixos){
+  const K=KINDS[kind];fixos=fixos||[];
+  const fx=fixos.map(f=>`<div class="card"><span class="marca-base">Okhema</span><div class="t gr">${esc(f.termo)}</div><p>${esc(f.nota)}</p></div>`).join('');
+  const itens=(lista.length||fixos.length)?`<div class="lista">${fx}${lista.map(card).join('')}</div>`:`<p class="vazio">Nada escrito ainda.</p>`;
+  return caixa(kind,esc(titulo||K.plural),`<button class="btn mini" data-act="novo" data-kind="${kind}" data-alvo="${esc(alvo)}"${extra?` data-extra="${esc(extra)}"`:''}${deus?` data-deus="${esc(deus)}"`:''}>Adicionar</button>`,itens,lista.length+fixos.length);
 }
 const ordenar=l=>l.sort((a,b)=>(b.item.editado||0)-(a.item.editado||0));
 
@@ -1620,6 +1622,7 @@ function vSpaira(id){
     if(k==='epiteto'){sec[k]=secao(k,alvo,ordenar(paraAlvo(k,alvo)),'',selD,'Todos os epítetos desta spaira');return;}
     if(k==='planta'){sec[k]=id!=='theoi'?blocoPlantas(id):'';return;}
     if(k==='ato'){const l=ordenar(todos().filter(r=>r.item.kind==='ato'&&(r.item.alvo===alvo||(selD&&temDeus(r.item.deus,selD)))));sec[k]=secao(k,alvo,l,'',selD,selD?`Atos devocionais · ${selD}`:'');return;}
+    if(k==='palavra'){sec[k]=secao(k,alvo,ordenar(paraAlvo(k,alvo)),'','','',s.palavras);return;}
     if(k==='mineral'||k==='animal'){sec[k]=secao(k,alvo,ordenar(paraAlvo(k,alvo)),'',selD);return;}
     sec[k]=secao(k,alvo,ordenar(paraAlvo(k,alvo)));});
   const oracoes=ordenar(paraAlvo('oracao',alvo));

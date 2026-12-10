@@ -49,7 +49,7 @@ function arAcervoFixo(){
   AR_TEONIMOS.forEach(t=>l.push({palavra:t,sentido:'teônimo',origem:'teonimo'}));
   Object.entries(SPAIRAS).forEach(([id,s])=>{
     const sub=s.tipo==='vogal'?`spaira ${s.rotulo} · ${s.planeta}`:'spaira central';
-    if(id==='bathron')l.push({palavra:'Ἱεροστήριον',sentido:sub,origem:'okhema',href:'#spaira-'+id});
+    if(id==='bathron')l.push({palavra:'Τέμενος',sentido:sub,origem:'okhema',href:'#spaira-'+id});
     else if(s.rotulo&&s.rotulo.length>1)l.push({palavra:s.rotulo,sentido:sub,origem:'okhema',href:'#spaira-'+id});
     if(s.nome_proprio)l.push({palavra:s.nome_proprio,sentido:sub,origem:'okhema',href:'#spaira-'+id});
     const papel={v:'medida',p:'falta',e:'excesso'};

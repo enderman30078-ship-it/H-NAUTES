@@ -5,7 +5,7 @@
    aparece no Okhema; não substituem o dicionário. */
 const GLOSSARIO_TXT=`
 ΟΧΗΜΑ=veículo (da alma)|Ὄχημα=veículo (da alma)|Ἀριθμός=número|Ἄγαλμα=imagem sagrada, aquilo em que o deus se compraz|ἀγάλλω=alegrar, honrar, adornar|ἀγάλματα θεῶν=imagens dos deuses
-Θεοί=deuses|Ἔννοια=noção, pensamento|Ἱεροστήριον=fundamento sagrado, base do sagrado|Ἱ.Στήριον=fundamento sagrado|Στήριον=fundamento, suporte|Βάθρον=base, pedestal|στερεός=sólido, firme
+Θεοί=deuses|Ἔννοια=noção, pensamento|Τέμενος=recinto sagrado|Ἱεροστήριον=fundamento sagrado, base do sagrado|Ἱ.Στήριον=fundamento sagrado|Στήριον=fundamento, suporte|Βάθρον=base, pedestal|στερεός=sólido, firme
 Σοφία=sabedoria|Ζωή=vida|Λόγος=razão, palavra|Εὐβουλία=bom conselho|Ἔλλαμψις=iluminação, irradiação|Ζῆλος=zelo, emulação|Ἔρως=amor, desejo
 Ἀγαθὸς Δαίμων=Bom Daimon|Ἴδιος Δαίμων=Daimon próprio|ἀγαθόν=o bem|ἀλήθεια=verdade|Ἀργώ=Argo, a nau|Ξῖ=xi|Φῖ=fi|Σαμπῖ=sampi|Ϙόππα=koppa|͵Α=Hasta Alpha, mil
 φυσικαί=naturais|ἠθικαί=éticas|πολιτικαί=políticas|καθαρτικαί=catárticas|θεωρητικαί=teoréticas
