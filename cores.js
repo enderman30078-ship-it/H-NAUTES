@@ -34,7 +34,7 @@ function usarCores(v){const p=novasPrefs();p.cores.usar=v;salvarItem(p,'priv');}
 function apagarCores(){const p=novasPrefs();p.cores={usar:true,sp:{},cam:{}};salvarItem(p,'priv');}
 
 const ROT_CORES={sp:{fundo:'Cor da spaira',letra:'Cor da letra'},cam:{fundo:'Cor do caminho',letra:'Cor da letra'}};
-function editorCores(tipo,id){
+function editorCores(tipo,id,extra){
   const c=coresPrefs(),o=c[tipo][id]||{};
   const linha=campo=>{
     const v=o[campo],atual=v||corPadrao(tipo,id,campo),dados=`data-tipo="${tipo}" data-id="${esc(String(id))}" data-campo="${campo}"`;
@@ -44,7 +44,7 @@ function editorCores(tipo,id){
       ${v?`<button type="button" class="btn texto" data-act="cor-limpar" ${dados}>Voltar ao padrão</button>`:''}
     </div>`;};
   const aviso=!c.usar?`<p class="aviso-conta">Suas cores estão desligadas e o hierograma mostra o padrão do tema. <button type="button" class="btn mini forte" data-act="cores-usar" data-v="1">Ligar minhas cores</button></p>`:'';
-  return caixa('cores','Cores','',`${aviso}<p class="nota-campo">Toque no quadrado colorido para abrir o seletor com todas as cores, ou escolha uma das cores prontas. O hierograma muda enquanto você escolhe.</p>${linha('fundo')}${linha('letra')}`);
+  return caixa('cores','Cores','',`${aviso}<p class="nota-campo">Toque no quadrado colorido para abrir o seletor com todas as cores, ou escolha uma das cores prontas. O hierograma muda enquanto você escolhe.</p>${linha('fundo')}${linha('letra')}${extra||''}`);
 }
 function barraCores(){
   if(!temCores())return '';
